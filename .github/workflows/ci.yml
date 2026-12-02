@@ -1,0 +1,44 @@
+
+name: TalentFlow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Generate test environment
+        run: |
+          cat > .env.docker <<EOF
+          SECRET_KEY=$(openssl rand -hex 32)
+          DB_USER=talentflow_user
+          DB_PASSWORD=$(openssl rand -hex 32)
+          DB_HOST=db
+          DB_PORT=3306
+          DB_NAME=talentflow_db
+          MYSQL_ROOT_PASSWORD=$(openssl rand -hex 32)
+          EOF
+
+      - name: Build and start containers
+        run: docker compose --env-file .env.docker up --build -d
+
+      - name: Test application
+        run: |
+          curl --fail --retry 20 --retry-all-errors --retry-delay 3 http://127.0.0.1:5000/login
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose --env-file .env.docker logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose --env-file .env.docker down -v
