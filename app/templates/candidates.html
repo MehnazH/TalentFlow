@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}Candidates | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h1>Candidates</h1>
+        <p>Manage and track your job applicants.</p>
+    </div>
+
+    <a href="{{ url_for('main.add_candidate') }}" class="action-btn">
+        + Add Candidate
+    </a>
+</header>
+
+<div class="table-panel">
+
+    <form method="GET" class="filter-bar">
+        <input type="text" name="search"
+               placeholder="Search name, email or position..."
+               value="{{ search }}">
+
+        <select name="status">
+            <option value="">All Statuses</option>
+
+            {% for item in statuses %}
+                <option value="{{ item }}"
+                    {% if status == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button class="action-btn">Search</button>
+
+        <a href="{{ url_for('main.candidates') }}" class="secondary-btn">
+            Reset
+        </a>
+    </form>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Position</th>
+                    <th>Experience</th>
+                    <th>Status</th>
+                    <th>Resume</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for candidate in candidates %}
+                <tr>
+                    <td>
+                        <strong>{{ candidate.name }}</strong>
+                        <small class="table-email">{{ candidate.email }}</small>
+                    </td>
+
+                    <td>{{ candidate.position }}</td>
+                    <td>{{ candidate.experience or '-' }}</td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('main.update_status', id=candidate.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <select name="status"
+                                    class="status-select"
+                                    onchange="this.form.submit()">
+
+                                {% for item in statuses %}
+                                    <option value="{{ item }}"
+                                        {% if candidate.status == item %}selected{% endif %}>
+                                        {{ item }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </form>
+                    </td>
+
+                    <td>
+                        {% if candidate.resume %}
+                            <a href="{{ url_for('main.download_resume', id=candidate.id) }}">
+                                Download PDF
+                            </a>
+                        {% else %}
+                            <span class="muted">Not uploaded</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="table-actions">
+                            <a class="secondary-btn"
+                               href="{{ url_for('main.edit_candidate', id=candidate.id) }}">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_candidate', id=candidate.id) }}"
+                                  onsubmit="return confirm('Delete this candidate?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="delete-btn">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No candidates found. Add your first candidate!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

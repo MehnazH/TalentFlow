@@ -1,0 +1,12 @@
+venv/
+.venv/
+.env
+.env.*
+!.env.example
+!.env.docker.example
+__pycache__/
+*.pyc
+.vscode/
+uploads/
+*.log
+.pytest_cache/

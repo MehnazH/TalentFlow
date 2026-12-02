@@ -1,0 +1,256 @@
+
+{% extends "base.html" %}
+
+{% block title %}Schedule Interview | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h1>Schedule Interview</h1>
+        <p>Book an interview manually or automatically.</p>
+    </div>
+
+    <a href="{{ url_for('main.interviews') }}"
+       class="secondary-btn">
+        Back to Interviews
+    </a>
+</header>
+
+<div class="form-panel">
+
+    <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    
+
+        <h2>Interview Details</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Select Candidate *</label>
+
+                <select name="candidate_id" required>
+
+                    <option value="">Choose a candidate</option>
+
+                    {% for candidate in candidates %}
+
+                    <option value="{{ candidate.id }}">
+                        {{ candidate.name }} - {{ candidate.position }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label>Interviewer Name *</label>
+
+                <input type="text"
+                       name="interviewer"
+                       maxlength="100"
+                       placeholder="Enter interviewer name"
+                       required>
+            </div>
+
+        </div>
+
+        <h2>Scheduling Preferences</h2>
+
+        <label>Scheduling Mode</label>
+
+        <div class="schedule-options">
+
+            <label class="schedule-option">
+                <input type="radio"
+                       name="scheduling_mode"
+                       value="automatic"
+                       checked
+                       onchange="toggleTime()">
+
+                <div>
+                    <strong>Automatic Scheduling</strong>
+                    <p>Find the next available 30-minute slot.</p>
+                </div>
+            </label>
+
+            <label class="schedule-option">
+                <input type="radio"
+                       name="scheduling_mode"
+                       value="manual"
+                       onchange="toggleTime()">
+
+                <div>
+                    <strong>Manual Scheduling</strong>
+                    <p>Choose a specific date and time.</p>
+                </div>
+            </label>
+
+        </div>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Preferred Date *</label>
+
+                <input type="date"
+                       name="interview_date"
+                       min="{{ today }}"
+                       value="{{ today }}"
+                       required>
+            </div>
+
+            <div id="time-field" style="display: none;">
+
+                <label>Interview Time *</label>
+
+                <input type="time"
+                       name="interview_time"
+                       id="interview-time">
+            </div>
+
+        </div>
+
+        <div class="schedule-info" id="automatic-info">
+            Automatic scheduling checks available slots
+            between 9 AM and 5 PM, Monday to Friday.
+            Each interview lasts 30 minutes.
+        </div>
+
+        <h2>Meeting Information</h2>
+
+        <label>Meeting Link (Optional)</label>
+
+        <input type="url"
+               name="meeting_link"
+               maxlength="255"
+               placeholder="https://meet.google.com/...">
+
+        <button type="submit" class="primary-btn">
+            Schedule Interview
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+
+function toggleTime() {
+
+    const mode = document.querySelector(
+        'input[name="scheduling_mode"]:checked'
+    ).value;
+
+    const manual = mode === "manual";
+
+    document.getElementById("time-field").style.display =
+        manual ? "block" : "none";
+
+    document.getElementById("interview-time").required = manual;
+
+    document.getElementById("automatic-info").style.display =
+        manual ? "none" : "block";
+}
+
+toggleTime();
+
+</script>
+
+{% endblock %}
+
+
+/* Interview Scheduling */
+
+.schedule-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.schedule-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--background);
+    cursor: pointer;
+}
+
+.schedule-option:has(input:checked) {
+    border-color: var(--primary);
+    background: #8b5cf610;
+}
+
+.schedule-option input {
+    width: auto;
+    accent-color: #8b5cf6;
+    margin-top: 3px;
+}
+
+.schedule-option strong {
+    font-size: 14px;
+}
+
+.schedule-option p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.schedule-info {
+    background: #8b5cf610;
+    border: 1px solid #8b5cf640;
+    border-radius: 8px;
+    padding: 16px;
+    color: #c4b5fd;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+.interview-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.interview-badge.scheduled {
+    background: #1d4ed830;
+    color: #93c5fd;
+}
+
+.interview-badge.completed {
+    background: #16653430;
+    color: #86efac;
+}
+
+.interview-badge.cancelled {
+    background: #991b1b30;
+    color: #fca5a5;
+}
+
+.interview-badge.rescheduled {
+    background: #92400e30;
+    color: #fcd34d;
+}
+
+input[type="date"],
+input[type="time"] {
+    color-scheme: dark;
+}
+
+@media (max-width: 800px) {
+    .schedule-options {
+        grid-template-columns: 1fr;
+    }
+}

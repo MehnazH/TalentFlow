@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Candidate Form | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h1>{{ 'Edit Candidate' if candidate else 'Add Candidate' }}</h1>
+        <p>Enter the applicant's professional information.</p>
+    </div>
+
+    <a href="{{ url_for('main.candidates') }}" class="secondary-btn">
+        Back to Candidates
+    </a>
+</header>
+
+<div class="form-panel">
+
+    <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    
+
+        <h2>Personal Information</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Full Name *</label>
+                <input type="text" name="name" maxlength="100"
+                       value="{{ candidate.name if candidate else '' }}"
+                       required>
+            </div>
+
+            <div>
+                <label>Email Address *</label>
+                <input type="email" name="email" maxlength="150"
+                       value="{{ candidate.email if candidate else '' }}"
+                       required>
+            </div>
+
+            <div>
+                <label>Phone Number</label>
+                <input type="tel" name="phone" maxlength="20"
+                       value="{{ candidate.phone or '' if candidate else '' }}">
+            </div>
+
+        </div>
+
+        <h2>Professional Information</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Applied Position *</label>
+                <input type="text" name="position" maxlength="100"
+                       placeholder="e.g. Cloud Engineer"
+                       value="{{ candidate.position if candidate else '' }}"
+                       required>
+            </div>
+
+            <div>
+                <label>Experience</label>
+                <input type="text" name="experience" maxlength="50"
+                       placeholder="e.g. Fresher or 2 years"
+                       value="{{ candidate.experience or '' if candidate else '' }}">
+            </div>
+
+            {% if candidate %}
+            <div>
+                <label>Application Status</label>
+
+                <select name="status">
+                    {% for item in statuses %}
+                        <option value="{{ item }}"
+                            {% if candidate.status == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <h2>Resume</h2>
+
+        <label>Upload Resume (PDF only)</label>
+        <input type="file" name="resume" accept=".pdf,application/pdf">
+
+        {% if candidate and candidate.resume %}
+            <p class="muted">A resume is already uploaded.</p>
+        {% endif %}
+
+        <button type="submit" class="primary-btn">
+            {{ 'Save Changes' if candidate else 'Add Candidate' }}
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

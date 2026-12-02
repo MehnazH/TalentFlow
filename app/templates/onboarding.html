@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block title %}Onboarding | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+
+    <div>
+        <h1>Employee Onboarding</h1>
+        <p>Manage new employees and their onboarding journey.</p>
+    </div>
+
+</header>
+
+<section class="welcome-banner">
+
+    <h2>Welcome your new talent</h2>
+
+    <p>
+        Manage employee documentation, orientation and
+        equipment allocation in one paperless workspace.
+    </p>
+
+</section>
+
+<div class="onboarding-grid">
+
+    {% for record, candidate in records %}
+
+    <div class="employee-card">
+
+        <div class="employee-header">
+
+            <div class="avatar">
+                {{ candidate.name[0] | upper }}
+            </div>
+
+            <div>
+                <h3>{{ candidate.name }}</h3>
+                <p>{{ candidate.position }}</p>
+            </div>
+
+        </div>
+
+        <p class="employee-email">
+            {{ candidate.email }}
+        </p>
+
+        <div class="progress-heading">
+
+            <span>Onboarding Progress</span>
+
+            <strong>{{ progress(record) }}%</strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill"
+                 style="width: {{ progress(record) }}%;">
+            </div>
+
+        </div>
+
+        <div class="employee-tasks">
+
+            <p>
+                {{ '✓' if record.document_verified else '○' }}
+                Document Verification
+            </p>
+
+            <p>
+                {{ '✓' if record.orientation_completed else '○' }}
+                Employee Orientation
+            </p>
+
+            <p>
+                {{ '✓' if record.equipment_assigned else '○' }}
+                Equipment Allocation
+            </p>
+
+        </div>
+
+        <div class="employee-footer">
+
+            <span class="onboarding-badge">
+                {{ record.status }}
+            </span>
+
+            <a href="{{ url_for('main.onboarding_details', id=record.id) }}"
+               class="action-btn">
+                Manage
+            </a>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="table-panel empty-state">
+
+        No employees available for onboarding.
+
+        Accept a candidate's offer letter to automatically
+        initiate onboarding.
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back, {{ current_user.name }}!</p>
+    </div>
+
+    <div class="avatar">
+        {{ current_user.name[0] | upper }}
+    </div>
+
+</header>
+
+<section class="welcome-banner">
+
+    <h2>Manage your talent pipeline</h2>
+
+    <p>
+        From applications to onboarding, manage your
+        entire recruitment process in one workspace.
+    </p>
+
+</section>
+
+<h2 class="section-title">Recruitment Overview</h2>
+
+<section class="stats-grid">
+
+    <a href="{{ url_for('main.candidates') }}"
+       class="stat-card">
+
+        <p>Total Candidates</p>
+        <h2>{{ candidates }}</h2>
+        <small>Manage candidates →</small>
+
+    </a>
+
+    <a href="{{ url_for('main.interviews') }}"
+       class="stat-card">
+
+        <p>Interviews</p>
+        <h2>{{ interviews }}</h2>
+        <small>Manage interviews →</small>
+
+    </a>
+
+    <a href="{{ url_for('main.offers') }}"
+       class="stat-card">
+
+        <p>Offer Letters</p>
+        <h2>{{ offers }}</h2>
+        <small>Manage offers →</small>
+
+    </a>
+
+    <a href="{{ url_for('main.onboarding') }}"
+       class="stat-card">
+
+        <p>Onboarding</p>
+        <h2>{{ onboarding }}</h2>
+        <small>Manage onboarding →</small>
+
+    </a>
+
+</section>
+
+<h2 class="section-title">Recruitment Pipeline</h2>
+
+<section class="pipeline">
+
+    <div>
+        01
+        <strong>Application</strong>
+    </div>
+
+    <div>
+        02
+        <strong>Screening</strong>
+    </div>
+
+    <div>
+        03
+        <strong>Interview</strong>
+    </div>
+
+    <div>
+        04
+        <strong>Offer</strong>
+    </div>
+
+    <div>
+        05
+        <strong>Onboarding</strong>
+    </div>
+
+</section>
+
+<section class="activity-card">
+
+    <h2>Recruitment Workspace</h2>
+
+    <p>
+        Manage candidates, schedule interviews, generate
+        digital offer letters and onboard new employees
+        from your TalentFlow dashboard.
+    </p>
+
+</section>
+
+{% endblock %}

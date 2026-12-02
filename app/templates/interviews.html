@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Interviews | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h1>Interviews</h1>
+        <p>Schedule and manage candidate interviews.</p>
+    </div>
+
+    <a href="{{ url_for('main.schedule_interview') }}"
+       class="action-btn">
+        + Schedule Interview
+    </a>
+</header>
+
+<div class="table-panel">
+
+    <div class="table-scroll">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Interviewer</th>
+                    <th>Date & Time</th>
+                    <th>Meeting</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for interview, candidate in interviews %}
+
+                <tr>
+                    <td>
+                        <strong>{{ candidate.name }}</strong>
+                        <small class="table-email">
+                            {{ candidate.position }}
+                        </small>
+                    </td>
+
+                    <td>{{ interview.interviewer }}</td>
+
+                    <td>
+                        {{ interview.interview_date.strftime('%d %b %Y') }}
+
+                        <small class="table-email">
+                            {{ interview.interview_time.strftime('%I:%M %p') }}
+                        </small>
+                    </td>
+
+                    <td>
+                        {% if interview.meeting_link %}
+
+                            <a href="{{ interview.meeting_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="secondary-btn">
+                                Join Meeting
+                            </a>
+
+                        {% else %}
+                            <span class="muted">Not provided</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="interview-badge {{ interview.status | lower }}">
+                            {{ interview.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="table-actions">
+
+                            {% if interview.status in ['Scheduled', 'Rescheduled'] %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.update_interview_status', id=interview.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <select name="status"
+                                        class="status-select"
+                                        onchange="this.form.submit()">
+
+                                    <option value="">Update</option>
+                                    <option value="Completed">Complete</option>
+                                    <option value="Cancelled">Cancel</option>
+
+                                </select>
+
+                            </form>
+
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_interview', id=interview.id) }}"
+                                  onsubmit="return confirm('Delete this interview?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No interviews scheduled yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

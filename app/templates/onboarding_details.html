@@ -1,0 +1,242 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Onboarding | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+
+    <div>
+        <h1>{{ candidate.name }}</h1>
+        <p>{{ candidate.position }} | Employee Onboarding</p>
+    </div>
+
+    <a href="{{ url_for('main.onboarding') }}"
+       class="secondary-btn">
+        Back to Onboarding
+    </a>
+
+</header>
+
+<section class="welcome-banner">
+
+    <h2>Onboarding Progress: {{ progress }}%</h2>
+
+    <p>Current Status: {{ record.status }}</p>
+
+    <div class="progress-track" style="margin-top: 20px;">
+
+        <div class="progress-fill"
+             style="width: {{ progress }}%;">
+        </div>
+
+    </div>
+
+</section>
+
+<div class="form-panel">
+
+    <h2>Onboarding Checklist</h2>
+
+    <form method="POST"
+          action="{{ url_for('main.update_onboarding_tasks', id=record.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="task-check">
+
+            <input type="checkbox"
+                   disabled
+                   {% if record.document_verified %}checked{% endif %}>
+
+            <div>
+                <strong>Document Verification</strong>
+                <p>Automatically completed when all uploaded documents are verified.</p>
+            </div>
+
+        </label>
+
+        <label class="task-check">
+
+            <input type="checkbox"
+                   name="orientation_completed"
+                   {% if record.orientation_completed %}checked{% endif %}>
+
+            <div>
+                <strong>Employee Orientation</strong>
+                <p>Complete company introduction and orientation.</p>
+            </div>
+
+        </label>
+
+        <label class="task-check">
+
+            <input type="checkbox"
+                   name="equipment_assigned"
+                   {% if record.equipment_assigned %}checked{% endif %}>
+
+            <div>
+                <strong>Equipment Allocation</strong>
+                <p>Assign laptop, ID card and required equipment.</p>
+            </div>
+
+        </label>
+
+        <button type="submit" class="primary-btn">
+            Save Onboarding Tasks
+        </button>
+
+    </form>
+
+</div>
+
+<h2 class="section-title">Upload Employee Documents</h2>
+
+<div class="form-panel">
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          action="{{ url_for('main.upload_document', id=record.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div>
+
+                <label>Document Type</label>
+
+                <select name="document_type" required>
+
+                    {% for item in document_types %}
+
+                    <option value="{{ item }}">
+                        {{ item }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label>Upload PDF Document</label>
+
+                <input type="file"
+                       name="document"
+                       accept=".pdf,application/pdf"
+                       required>
+
+            </div>
+
+        </div>
+
+        <button class="primary-btn" type="submit">
+            Upload Document
+        </button>
+
+    </form>
+
+</div>
+
+<h2 class="section-title">Employee Documents</h2>
+
+<div class="table-panel">
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Document Type</th>
+                    <th>Verification</th>
+                    <th>Download</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for document in documents %}
+
+                <tr>
+
+                    <td>{{ document.document_type }}</td>
+
+                    <td>
+
+                        <span class="offer-badge {{ 'accepted' if document.verified else 'pending' }}">
+
+                            {{ 'Verified' if document.verified else 'Pending' }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('main.download_document', id=document.id) }}"
+                           class="secondary-btn">
+                            Download
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <div class="table-actions">
+
+                            <form method="POST"
+                                  action="{{ url_for('main.verify_document', id=document.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="secondary-btn">
+
+                                    {{ 'Undo Verification' if document.verified else 'Verify' }}
+
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_document', id=document.id) }}"
+                                  onsubmit="return confirm('Delete this document?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="4" class="empty-state">
+                        No documents uploaded yet.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

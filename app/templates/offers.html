@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}Offer Letters | TalentFlow{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+
+    <div>
+        <h1>Offer Letters</h1>
+        <p>Create and manage digital employment offers.</p>
+    </div>
+
+    <a href="{{ url_for('main.create_offer') }}"
+       class="action-btn">
+        + Generate Offer
+    </a>
+
+</header>
+
+<div class="table-panel">
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Designation</th>
+                    <th>Annual Salary</th>
+                    <th>Joining Date</th>
+                    <th>Status</th>
+                    <th>Offer Letter</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for offer, candidate in offers %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ candidate.name }}</strong>
+
+                        <small class="table-email">
+                            {{ candidate.email }}
+                        </small>
+                    </td>
+
+                    <td>{{ offer.designation }}</td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(offer.salary) }}
+                    </td>
+
+                    <td>
+                        {{ offer.joining_date.strftime('%d %b %Y') }}
+                    </td>
+
+                    <td>
+                        <span class="offer-badge {{ offer.status | lower }}">
+                            {{ offer.status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('main.download_offer', id=offer.id) }}"
+                           class="secondary-btn">
+                            Download PDF
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <div class="table-actions">
+
+                            {% if offer.status == 'Pending' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.update_offer_status', id=offer.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <select name="status"
+                                        class="status-select"
+                                        onchange="if(this.value && confirm('Update offer status?')) { this.form.submit(); } else { this.selectedIndex = 0; }">
+
+                                    <option value="">Update</option>
+
+                                    <option value="Accepted">
+                                        Accept
+                                    </option>
+
+                                    <option value="Declined">
+                                        Decline
+                                    </option>
+
+                                </select>
+
+                            </form>
+
+                            {% endif %}
+
+                            {% if offer.status != 'Accepted' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_offer', id=offer.id) }}"
+                                  onsubmit="return confirm('Delete this offer letter?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="7" class="empty-state">
+                        No offer letters generated yet.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

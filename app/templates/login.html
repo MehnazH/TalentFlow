@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TalentFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+        <div class="brand">Talent<span>Flow</span></div>
+        <p class="tagline">Hiring made smarter.</p>
+
+        <div class="auth-card">
+            <h1>Welcome back</h1>
+            <p class="subtitle">Sign in to manage your talent pipeline.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    
+                <label>Email address</label>
+                <input type="email" name="email"
+                       placeholder="hr@company.com" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit" class="primary-btn">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                New to TalentFlow?
+                <a href="{{ url_for('auth.register') }}">
+                    Create account
+                </a>
+            </p>
+        </div>
+
+        <p class="copyright">© 2026 TalentFlow. All rights reserved.</p>
+    </div>
+
+</body>
+</html>

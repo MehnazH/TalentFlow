@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | TalentFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+        <div class="brand">Talent<span>Flow</span></div>
+        <p class="tagline">Build your workforce with confidence.</p>
+
+        <div class="auth-card">
+            <h1>Create an account</h1>
+            <p class="subtitle">Get started with your HR workspace.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    
+                <label>Full name</label>
+                <input type="text" name="name"
+                       placeholder="Enter your full name" required>
+
+                <label>Work email</label>
+                <input type="email" name="email"
+                       placeholder="hr@company.com" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Minimum 8 characters"
+                       minlength="8" required>
+
+                <button type="submit" class="primary-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </p>
+        </div>
+
+        <p class="copyright">© 2026 TalentFlow. All rights reserved.</p>
+    </div>
+
+</body>
+</html>
